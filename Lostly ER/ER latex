@@ -1,0 +1,115 @@
+\documentclass[a4paper,addpoints]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1cm]{geometry}
+\usepackage{amsfonts,amssymb,amsmath, amsthm}
+\usepackage{xcolor}
+\usepackage{pgf,tikz,pgfplots}
+\pgfplotsset{compat=1.15}
+\usepgfplotslibrary{fillbetween}
+\usepackage{mathrsfs}
+\usetikzlibrary{arrows}
+\usetikzlibrary{calc}
+\usepackage{tabu}
+
+\usepackage{tikz}
+\usetikzlibrary {shapes , arrows , fit , calc, positioning}
+\tikzset{box/.style={draw, rectangle, rounded corners, thick, node distance =7 em, text width =6 em, text centered, minimum height =2.5 em}}
+\tikzset{line/.style={draw, thick, -latex'}}
+
+% Stili per il diagramma ER (notazione di Chen)
+\tikzset{
+  entita/.style={draw, rectangle, thick, minimum width=3cm, minimum height=1.1cm, font=\bfseries, fill=blue!8},
+  relazione/.style={draw, diamond, thick, aspect=2.2, inner sep=1pt, align=center, font=\footnotesize\bfseries, fill=orange!15},
+  attributo/.style={draw, ellipse, thick, inner sep=3pt, font=\footnotesize, fill=white},
+  card/.style={fill=white, inner sep=1.5pt, font=\small\bfseries, pos=0.28}
+}
+% collegamento entità -- relazione con cardinalità vicino all'entità
+\newcommand{\collega}[3]{\draw[thick] (#1) -- node[card]{#3} (#2);}
+
+\begin{document}
+\pagestyle{empty}
+
+\begin{center}
+{\Large\bfseries Lostly --- Diagramma ER (notazione di Chen)}
+\end{center}
+
+\begin{center}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=0.8cm,y=0.86cm]
+
+% ---------- ENTITÀ ----------
+\node[entita] (U)  at (0,0)    {UTENTE};
+\node[entita] (C)  at (16,0)   {CORRISPONDENZA};
+\node[entita] (N)  at (8,6.5)  {NOTIFICA};
+\node[entita] (M)  at (8,-6)   {MESSAGGIO};
+\node[entita] (S)  at (8,-19)  {SEGNALAZIONE};
+\node[entita] (K)  at (19,-19.5) {CATEGORIA};
+
+% ---------- RELAZIONI ----------
+\node[relazione] (rSegnala) at (8,0)       {segnala};
+\node[relazione] (rRiceve)  at (4,3.2)     {riceve};
+\node[relazione] (rGenera)  at (12,3.2)    {genera};
+\node[relazione] (rInvia)   at (4,-3)      {invia};
+\node[relazione] (rRelativo) at (12,-3)    {relativo a};
+\node[relazione] (rPubblica) at (4,-9.5)   {pubblica};
+\node[relazione] (rSmarr)   at (12.2,-13)  {oggetto\\smarrito};
+\node[relazione] (rRitr)    at (15.2,-12)  {oggetto\\ritrovato};
+\node[relazione] (rAppart)  at (13.5,-19.5) {appartiene};
+
+% ---------- COLLEGAMENTI ----------
+\collega{U}{rSegnala}{1}   \collega{C}{rSegnala}{N}
+\collega{U}{rRiceve}{1}    \collega{N}{rRiceve}{N}
+\collega{C}{rGenera}{1}    \collega{N}{rGenera}{N}
+\collega{U}{rInvia}{1}     \collega{M}{rInvia}{N}
+\collega{C}{rRelativo}{1}  \collega{M}{rRelativo}{N}
+\collega{U}{rPubblica}{1}  \collega{S}{rPubblica}{N}
+\collega{S}{rSmarr}{1}     \collega{C}{rSmarr}{N}
+\collega{S}{rRitr}{1}      \collega{C}{rRitr}{N}
+\collega{S}{rAppart}{N}    \collega{K}{rAppart}{1}
+
+% ---------- ATTRIBUTI: UTENTE ----------
+\node[attributo] (u1) at (-3,4.2)   {\underline{IdUtente}};
+\node[attributo] (u2) at (-6,2.2)   {Nome};
+\node[attributo] (u3) at (-6.8,-0.5) {Email};
+\node[attributo] (u4) at (-5.5,-3)  {Password};
+\node[attributo] (u5) at (-2.5,-4.6) {Ruolo};
+\foreach \a in {u1,u2,u3,u4,u5} \draw (U) -- (\a);
+
+% ---------- ATTRIBUTI: CORRISPONDENZA ----------
+\node[attributo] (c1) at (21.5,3)  {\underline{IdCorrispondenza}};
+\node[attributo] (c2) at (23,0)    {DataSegnalazione};
+\node[attributo] (c3) at (21,-3)   {Stato};
+\foreach \a in {c1,c2,c3} \draw (C) -- (\a);
+
+% ---------- ATTRIBUTI: NOTIFICA ----------
+\node[attributo] (n1) at (3.5,10)   {\underline{IdNotifica}};
+\node[attributo] (n2) at (6.8,11.6) {Testo};
+\node[attributo] (n3) at (10,11.6)  {Data};
+\node[attributo] (n4) at (13,10)    {Letta};
+\foreach \a in {n1,n2,n3,n4} \draw (N) -- (\a);
+
+% ---------- ATTRIBUTI: MESSAGGIO ----------
+\node[attributo] (m1) at (8,-9.4)   {\underline{IdMessaggio}};
+\node[attributo] (m2) at (6.2,-11.4) {Testo};
+\node[attributo] (m3) at (9.8,-11.4) {Data};
+\foreach \a in {m1,m2,m3} \draw (M) -- (\a);
+
+% ---------- ATTRIBUTI: SEGNALAZIONE ----------
+\node[attributo] (s1) at (2.5,-16.5) {\underline{IdSegnalazione}};
+\node[attributo] (s2) at (1.2,-19.2) {Descrizione};
+\node[attributo] (s3) at (2.3,-21.8) {Luogo};
+\node[attributo] (s4) at (5.5,-23.3) {Data};
+\node[attributo] (s5) at (9.3,-23.3) {Foto};
+\node[attributo] (s6) at (12.5,-22)  {Stato};
+\node[attributo] (s7) at (15,-22.5)  {Tipo};
+\foreach \a in {s1,s2,s3,s4,s5,s6,s7} \draw (S) -- (\a);
+
+% ---------- ATTRIBUTI: CATEGORIA ----------
+\node[attributo] (k1) at (19,-23)   {\underline{IdCategoria}};
+\node[attributo] (k2) at (23,-21)   {Nome};
+\foreach \a in {k1,k2} \draw (K) -- (\a);
+
+\end{tikzpicture}}
+\end{center}
+
+\end{document}
